@@ -1,0 +1,70 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="flow.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vida + Fit | Login</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; }
+    </style>
+</head>
+<body class="p-6">
+    <div class="glass w-full max-w-md p-8 shadow-2xl">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-white">Vida + Fit</h1>
+            <p class="text-slate-400 mt-2" id="auth-title">Entre na sua conta</p>
+        </div>
+
+        <div class="space-y-4">
+            <input type="email" id="email" placeholder="E-mail" class="w-full p-4 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="password" id="password" placeholder="Senha" class="w-full p-4 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            
+            <button onclick="handleAuth()" id="btn-auth" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-blue-500/20">
+                Entrar
+            </button>
+
+            <p class="text-center text-slate-400 text-sm">
+                <span id="toggle-text">Não tem uma conta?</span>
+                <button onclick="toggleMode()" id="btn-toggle" class="text-blue-400 font-bold ml-1 hover:underline">Criar conta</button>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "URL_AQUI";
+        const SUPABASE_ANON_KEY = "CHAVE_AQUI";
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let isLogin = true;
+
+        function toggleMode() {
+            isLogin = !isLogin;
+            document.getElementById('auth-title').innerText = isLogin ? 'Entre na sua conta' : 'Crie sua conta gratuita';
+            document.getElementById('btn-auth').innerText = isLogin ? 'Entrar' : 'Cadastrar';
+            document.getElementById('toggle-text').innerText = isLogin ? 'Não tem uma conta?' : 'Já tem uma conta?';
+            document.getElementById('btn-toggle').innerText = isLogin ? 'Criar conta' : 'Fazer Login';
+        }
+
+        async function handleAuth() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (isLogin) {
+                const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+                if (error) alert(error.message);
+                else window.location.href = 'dashboard.html';
+            } else {
+                const { data, error } = await supabase.auth.signUp({ email, password });
+                if (error) alert(error.message);
+                else alert('Verifique seu e-mail para confirmar o cadastro!');
+            }
+        }
+    </script>
+</body>
+</html>
+

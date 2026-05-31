@@ -1,0 +1,159 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="flow.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Anamnesis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: #0f172a;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+        }
+        .card {
+            transition: transform 0.2s ease;
+        }
+        .card:hover {
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="text-white p-8 min-h-screen flex flex-col items-center">
+    <div class="w-full max-w-6xl">
+        <h1 class="text-4xl font-bold mb-8 text-center">Dashboard</h1>
+        <div class="flex justify-end mb-6">
+            <button id="logout" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded glass">Logout</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <!-- Card Treino -->
+            <div class="glass p-6 card">
+                <h2 class="text-2xl font-semibold mb-4">Treino</h2>
+                <div id="trainingList">
+                    <p class="text-gray-400">Carregando...</p>
+                </div>
+            </div>
+            <!-- Card Dieta -->
+            <div class="glass p-6 card">
+                <h2 class="text-2xl font-semibold mb-4">Plano Alimentar</h2>
+                <div id="dietList">
+                    <p class="text-gray-400">Carregando...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráfico de Progresso placeholder -->
+        <div class="glass p-6 mb-8">
+            <h2 class="text-2xl font-semibold mb-4">Progresso</h2>
+            <canvas id="progressChart" width="400" height="200"></canvas>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'SUPABASE_URL_PLACEHOLDER';
+        const SUPABASE_ANON_KEY = 'SUPABASE_ANON_KEY_PLACEHOLDER';
+        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function checkUser() {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) {
+                window.location.href = 'auth.html';
+            }
+            return user;
+        }
+
+        async function fetchAnamnesis(userId) {
+            const { data, error } = await supabase
+                .from('anamnesis')
+                .select('plano_alimentar, treino')
+                .eq('user_id', userId)
+                .single();
+
+            if (error) {
+                console.error('Erro ao buscar dados:', error);
+                return null;
+            }
+            return data;
+        }
+
+        function renderTraining(training) {
+            const container = document.getElementById('trainingList');
+            container.innerHTML = '';
+            if (!training || training.length === 0) {
+                container.innerHTML = '<p class="text-gray-400">Nenhum treino cadastrado.</p>';
+                return;
+            }
+            training.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'mb-2 p-3 glass';
+                card.innerHTML = `<strong>${item.exercicio || item.nome || 'Exercício'}</strong>: ${item.descricao || item.series || ''}`;
+                container.appendChild(card);
+            });
+        }
+
+        function renderDiet(diet) {
+            const container = document.getElementById('dietList');
+            container.innerHTML = '';
+            if (!diet || diet.length === 0) {
+                container.innerHTML = '<p class="text-gray-400">Nenhum plano alimentar cadastrado.</p>';
+                return;
+            }
+            diet.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'mb-2 p-3 glass';
+                card.innerHTML = `<strong>${item.refeicao || item.nome || 'Refeição'}</strong>: ${item.alimentos || item.descricao || ''}`;
+                container.appendChild(card);
+            });
+        }
+
+        async function init() {
+            const user = await checkUser();
+            const anamnesis = await fetchAnamnesis(user.id);
+            if (anamnesis) {
+                renderTraining(anamnesis.treino);
+                renderDiet(anamnesis.plano_alimentar);
+            }
+            // Placeholder para gráfico
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+                    datasets: [{
+                        label: 'Peso (kg)',
+                        data: [80, 78, 77, 75, 74, 72],
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: false }
+                    }
+                }
+            });
+
+            document.getElementById('logout').addEventListener('click', async () => {
+                await supabase.auth.signOut();
+                window.location.href = 'auth.html';
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
+

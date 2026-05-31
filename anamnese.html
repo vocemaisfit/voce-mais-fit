@@ -1,0 +1,128 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="flow.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anamnese</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <style>
+    body { background-color: #1a202c; }
+  </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center">
+  <div class="bg-gray-800 p-8 rounded-lg shadow-lg w-full max-w-2xl">
+    <h1 class="text-3xl font-bold mb-6 text-center">Anamnese</h1>
+    <form id="anamneseForm">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block mb-1">Nome</label>
+          <input type="text" id="nome" required class="w-full p-2 rounded bg-gray-700 text-white border border-gray-600 focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block mb-1">Idade</label>
+          <input type="number" id="idade" required class="w-full p-2 rounded bg-gray-700 text-white border border-gray-600 focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block mb-1">Peso (kg)</label>
+          <input type="number" step="0.1" id="peso" required class="w-full p-2 rounded bg-gray-700 text-white border border-gray-600 focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block mb-1">Altura (m)</label>
+          <input type="number" step="0.01" id="altura" required class="w-full p-2 rounded bg-gray-700 text-white border border-gray-600 focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block mb-1">Objetivo</label>
+          <select id="objetivo" required class="w-full p-2 rounded bg-gray-700 text-white border border-gray-600 focus:border-blue-500">
+            <option value="">Selecione</option>
+            <option value="Emagrecimento">Emagrecimento</option>
+            <option value="Hipertrofia">Hipertrofia</option>
+            <option value="Saúde">Saúde</option>
+          </select>
+        </div>
+        <div>
+          <label class="block mb-1">Nível de Atividade</label>
+          <select id="atividade" required class="w-full p-2 rounded bg-gray-700 text-white border border-gray-600 focus:border-blue-500">
+            <option value="">Selecione</option>
+            <option value="Sedentário">Sedentário</option>
+            <option value="Leve">Leve</option>
+            <option value="Moderado">Moderado</option>
+            <option value="Intenso">Intenso</option>
+          </select>
+        </div>
+      </div>
+      <div class="mt-4">
+        <label class="block mb-1">Lesões/Dores</label>
+        <textarea id="lesoes" rows="3" class="w-full p-2 rounded bg-gray-700 text-white border border-gray-600 focus:border-blue-500"></textarea>
+      </div>
+      <div class="mt-4">
+        <label class="block mb-1">Histórico Médico</label>
+        <div class="flex gap-4">
+          <label class="inline-flex items-center">
+            <input type="checkbox" id="diabetes" value="Diabetes" class="form-checkbox h-5 w-5 text-blue-600">
+            <span class="ml-2">Diabetes</span>
+          </label>
+          <label class="inline-flex items-center">
+            <input type="checkbox" id="refluxo" value="Refluxo" class="form-checkbox h-5 w-5 text-blue-600">
+            <span class="ml-2">Refluxo</span>
+          </label>
+        </div>
+      </div>
+      <div class="mt-6">
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition duration-200">Salvar</button>
+      </div>
+    </form>
+  </div>
+  <script>
+    const supabaseUrl = 'SUPABASE_URL';
+    const supabaseAnonKey = 'SUPABASE_ANON_KEY';
+    const supabase = supabase.createClient(supabaseUrl, supabaseAnonKey);
+
+    document.getElementById('anamneseForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const user = supabase.auth.user();
+      if (!user) {
+        alert('Usuário não autenticado. Faça login primeiro.');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const nome = document.getElementById('nome').value;
+      const idade = parseInt(document.getElementById('idade').value);
+      const peso = parseFloat(document.getElementById('peso').value);
+      const altura = parseFloat(document.getElementById('altura').value);
+      const objetivo = document.getElementById('objetivo').value;
+      const atividade = document.getElementById('atividade').value;
+      const lesoes = document.getElementById('lesoes').value;
+      const diabetes = document.getElementById('diabetes').checked;
+      const refluxo = document.getElementById('refluxo').checked;
+
+      const { data, error } = await supabase
+        .from('anamnesis')
+        .insert([
+          {
+            user_id: user.id,
+            nome,
+            idade,
+            peso,
+            altura,
+            objetivo,
+            nivel_atividade: atividade,
+            lesoes_dores: lesoes,
+            historico_medico: { diabetes, refluxo }
+          }
+        ]);
+
+      if (error) {
+        alert('Erro ao salvar: ' + error.message);
+      } else {
+        alert('Dados salvos com sucesso!');
+        window.location.href = 'dashboard.html';
+      }
+    });
+  </script>
+</body>
+</html>
+
